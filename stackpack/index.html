@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stackpack — back up a Scratch user's projects as .sb3</title>
+<meta name="description" content="Download every shared project from any Scratch account as .sb3 files, straight into a folder you choose.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Archivo:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --ink:#15141d;
+  --panel:#1e1c2a;
+  --panel-2:#262336;
+  --edge:#332f47;
+  --text:#eceaf5;
+  --dim:#9b95b5;
+  --motion:#4c97ff;
+  --looks:#9966ff;
+  --sound:#cf63cf;
+  --control:#ffab19;
+  --operator:#59c059;
+  --alert:#ff6680;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ink);
+  background-image:
+    radial-gradient(900px 500px at 80% -10%, rgba(153,102,255,.16), transparent 60%),
+    radial-gradient(700px 400px at 0% 0%, rgba(76,151,255,.14), transparent 55%);
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:"Archivo",system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:880px;margin:0 auto;padding:40px 20px 96px}
+
+/* ---------- masthead ---------- */
+.eyebrow{
+  font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--dim);margin:0 0 10px;
+}
+h1{
+  font-family:"Bricolage Grotesque",sans-serif;font-weight:800;
+  font-size:clamp(38px,7vw,64px);line-height:.95;letter-spacing:-.03em;
+  margin:0 0 12px;
+}
+h1 em{font-style:normal;color:var(--control)}
+.lede{max-width:52ch;color:var(--dim);margin:0 0 36px}
+
+/* ---------- the hat block (hero) ---------- */
+.hat{
+  position:relative;background:var(--control);color:#3a2400;
+  border-radius:6px 6px var(--radius) var(--radius);
+  padding:22px 20px 26px;margin-top:52px;
+  box-shadow:0 14px 0 -4px rgba(0,0,0,.28), 0 24px 48px rgba(0,0,0,.4);
+}
+.hat::before{
+  content:"";position:absolute;top:-26px;left:0;width:210px;max-width:60%;height:52px;
+  background:var(--control);border-radius:120px 120px 0 0;
+}
+.hat::after{
+  content:"";position:absolute;bottom:-8px;left:16px;width:34px;height:8px;
+  background:var(--control);clip-path:polygon(0 0,34px 0,27px 8px,7px 8px);
+}
+.hat-row{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:600}
+.hat-label{font-size:17px;white-space:nowrap}
+.flag{width:22px;height:22px;flex:none;display:block}
+
+/* oval reporter input */
+.oval{
+  flex:1 1 200px;min-width:0;display:flex;align-items:center;gap:8px;
+  background:#fff;border:2px solid rgba(0,0,0,.22);border-radius:999px;
+  padding:5px 6px 5px 16px;
+}
+.oval input{
+  flex:1;min-width:0;border:0;outline:0;background:transparent;
+  font:500 16px "Archivo",sans-serif;color:#1b1b1b;padding:5px 0;
+}
+.oval input::placeholder{color:#a8a5b8}
+.oval .at{color:#a8a5b8;font-family:"DM Mono",monospace}
+
+/* folder chooser + go */
+.hat-row2{
+  position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  margin-top:14px;font-weight:600;
+}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;flex:1 1 220px;min-width:0;
+  background:rgba(0,0,0,.16);border:2px solid rgba(0,0,0,.2);border-radius:999px;
+  padding:9px 16px;font:500 14px "DM Mono",monospace;color:#3a2400;
+  cursor:pointer;text-align:left;
+}
+.chip:hover{background:rgba(0,0,0,.24)}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.go{
+  display:inline-flex;align-items:center;gap:10px;flex:none;
+  background:var(--operator);color:#093309;border:2px solid rgba(0,0,0,.2);
+  border-radius:999px;padding:10px 22px;cursor:pointer;
+  font:600 16px "Archivo",sans-serif;
+}
+.go:hover{filter:brightness(1.06)}
+.go[disabled]{opacity:.5;cursor:not-allowed;filter:none}
+.go.stop{background:var(--alert);color:#3d0011}
+button,input,select{font-family:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* ---------- settings ---------- */
+details.opts{margin:34px 0 0;border-top:1px solid var(--edge);padding-top:14px}
+details.opts summary{
+  cursor:pointer;font-family:"DM Mono",monospace;font-size:12px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
+}
+details.opts summary:hover{color:var(--text)}
+.optgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:18px}
+.field label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+.field select,.field input[type=text],.field input[type=number]{
+  width:100%;background:var(--panel);border:1px solid var(--edge);color:var(--text);
+  border-radius:8px;padding:9px 12px;font-size:14px;
+}
+.check{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--text)}
+.check input{margin-top:3px;accent-color:var(--motion);width:16px;height:16px}
+.hint{font-size:12px;color:var(--dim);margin:6px 0 0}
+
+/* ---------- status bar ---------- */
+.status{
+  display:flex;align-items:center;gap:14px;margin:36px 0 18px;
+  font-family:"DM Mono",monospace;font-size:13px;color:var(--dim);
+}
+.bar{flex:1;height:8px;background:var(--panel);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--operator);transition:width .25s ease}
+.msg{min-height:20px;font-family:"DM Mono",monospace;font-size:13px;color:var(--dim)}
+.msg.bad{color:var(--alert)}
+.msg.good{color:var(--operator)}
+
+/* ---------- the stack ---------- */
+.stack{margin-top:8px}
+.blk{
+  --blk:var(--motion);
+  position:relative;background:var(--blk);color:#fff;
+  padding:13px 16px 15px 20px;margin-bottom:8px;
+  border-radius:6px;
+  clip-path:polygon(0 0,14px 0,20px 7px,40px 7px,46px 0,100% 0,100% 100%,0 100%);
+  display:flex;align-items:center;gap:14px;
+  box-shadow:0 3px 0 rgba(0,0,0,.25);
+}
+.blk::after{
+  content:"";position:absolute;bottom:-7px;left:14px;width:32px;height:7px;
+  background:var(--blk);clip-path:polygon(0 0,32px 0,26px 7px,6px 7px);
+}
+.blk:last-child{margin-bottom:0}
+.blk .fill{
+  position:absolute;inset:0;background:rgba(255,255,255,.22);
+  width:0;transition:width .2s linear;pointer-events:none;
+}
+.blk .id{
+  font-family:"DM Mono",monospace;font-size:12px;
+  background:rgba(0,0,0,.22);border-radius:999px;padding:3px 9px;flex:none;position:relative;
+}
+.blk .name{
+  flex:1;min-width:0;font-weight:500;position:relative;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.blk .state{
+  font-family:"DM Mono",monospace;font-size:12px;flex:none;position:relative;
+  opacity:.9;text-align:right;
+}
+.blk.queued{--blk:#3a3650;color:var(--dim)}
+.blk.working{--blk:var(--control);color:#3a2400}
+.blk.done{--blk:var(--operator);color:#093309}
+.blk.skipped{--blk:var(--looks)}
+.blk.failed{--blk:var(--alert);color:#3d0011}
+
+/* ---------- log ---------- */
+details.log{margin-top:34px;border-top:1px solid var(--edge);padding-top:14px}
+details.log summary{
+  cursor:pointer;font-family:"DM Mono",monospace;font-size:12px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
+}
+pre{
+  font-family:"DM Mono",monospace;font-size:12px;line-height:1.65;color:var(--dim);
+  background:var(--panel);border:1px solid var(--edge);border-radius:8px;
+  padding:14px;margin:14px 0 0;max-height:280px;overflow:auto;white-space:pre-wrap;
+}
+footer{margin-top:56px;border-top:1px solid var(--edge);padding-top:18px;font-size:13px;color:var(--dim)}
+footer a{color:var(--motion)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:560px){
+  .hat-label{font-size:15px}
+  .go{width:100%;justify-content:center}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Scratch archiver</p>
+  <h1>Save the whole<br>account as <em>.sb3</em></h1>
+  <p class="lede">Type a Scratch username, pick a folder on your computer, and every shared project on that account is rebuilt into a real .sb3 file — project.json plus every costume and sound — and written straight to disk.</p>
+
+  <!-- HERO: hat block -->
+  <div class="hat">
+    <div class="hat-row">
+      <svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18" stroke="#093309" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M6 4.2c3.6-2 6.4 1.6 10 0v7.6c-3.6 1.6-6.4-2-10 0z" fill="#59c059" stroke="#093309" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span class="hat-label">when flag clicked, back up</span>
+      <label class="oval">
+        <span class="at">@</span>
+        <input id="user" type="text" placeholder="griffpatch" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </label>
+    </div>
+    <div class="hat-row2">
+      <span class="hat-label">save to</span>
+      <button class="chip" id="pick" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="2"/></svg>
+        <span id="pickLabel">Choose a folder…</span>
+      </button>
+      <button class="go" id="run" type="button">
+        <svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18" stroke="#093309" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M6 4.2c3.6-2 6.4 1.6 10 0v7.6c-3.6 1.6-6.4-2-10 0z" fill="#eaffea" stroke="#093309" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        Start backup
+      </button>
+    </div>
+  </div>
+
+  <details class="opts">
+    <summary>Settings</summary>
+    <div class="optgrid">
+      <div class="field">
+        <label for="mode">Where files go</label>
+        <select id="mode">
+          <option value="fs">A folder I choose</option>
+          <option value="zip">One combined .zip</option>
+          <option value="each">Separate downloads</option>
+        </select>
+        <p class="hint" id="modeHint">Needs Chrome, Edge, or another browser with the File System Access API.</p>
+      </div>
+      <div class="field">
+        <label for="limit">Stop after (0 = no limit)</label>
+        <input id="limit" type="number" min="0" step="1" value="0">
+        <p class="hint">Handy for testing a huge account before committing.</p>
+      </div>
+      <div class="field">
+        <label class="check"><input id="skip" type="checkbox" checked><span>Skip projects already in the folder</span></label>
+        <label class="check" style="margin-top:12px"><input id="pretty" type="checkbox" checked><span>Name files “Title (id).sb3”</span></label>
+      </div>
+      <div class="field">
+        <label for="proxy">CORS proxy (optional)</label>
+        <input id="proxy" type="text" placeholder="https://worker.example.dev/?url={url}" autocomplete="off" spellcheck="false">
+        <p class="hint">Only needed if Scratch's servers refuse the browser request. Use <code>{url}</code> where the target goes.</p>
+      </div>
+    </div>
+  </details>
+
+  <div class="status">
+    <span id="count">0 / 0</span>
+    <span class="bar"><i id="fill"></i></span>
+    <span id="pct">0%</span>
+  </div>
+  <p class="msg" id="msg">Ready.</p>
+
+  <div class="stack" id="stack"></div>
+
+  <details class="log">
+    <summary>Activity log</summary>
+    <pre id="log">—</pre>
+  </details>
+
+  <footer>
+    Projects are pulled from Scratch's public API and reassembled locally in your browser — nothing is uploaded anywhere. Shared projects only. Everything on Scratch is published under <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a>, so keep credit with the work if you republish it.
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const userEl=$("user"), runEl=$("run"), pickEl=$("pick"), pickLabel=$("pickLabel"),
+        modeEl=$("mode"), modeHint=$("modeHint"), limitEl=$("limit"), skipEl=$("skip"),
+        prettyEl=$("pretty"), proxyEl=$("proxy"), stackEl=$("stack"), msgEl=$("msg"),
+        logEl=$("log"), fillEl=$("fill"), countEl=$("count"), pctEl=$("pct");
+
+  const FS_OK = typeof window.showDirectoryPicker === "function";
+  let dirHandle = null;
+  let running = false;
+  let cancel = false;
+  const lines = [];
+
+  /* ---------- tiny helpers ---------- */
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  function log(s){
+    lines.push(new Date().toLocaleTimeString([], {hour12:false}) + "  " + s);
+    if (lines.length > 500) lines.shift();
+    logEl.textContent = lines.join("\n");
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function say(s, kind){
+    msgEl.textContent = s;
+    msgEl.className = "msg" + (kind ? " " + kind : "");
+  }
+  function progress(done, total){
+    countEl.textContent = done + " / " + total;
+    const p = total ? Math.round(done / total * 100) : 0;
+    fillEl.style.width = p + "%";
+    pctEl.textContent = p + "%";
+  }
+  function safeName(s){
+    return (s || "untitled")
+      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/\.+$/, "")
+      .slice(0, 110) || "untitled";
+  }
+  function parseUser(v){
+    v = (v || "").trim();
+    const m = v.match(/scratch\.mit\.edu\/users\/([^/?#]+)/i);
+    if (m) return m[1];
+    return v.replace(/^@/, "").replace(/\/+$/, "");
+  }
+
+  /* ---------- networking ---------- */
+  function viaProxy(url){
+    const p = proxyEl.value.trim();
+    if (!p) return url;
+    return p.includes("{url}") ? p.replace("{url}", encodeURIComponent(url)) : p + url;
+  }
+  async function req(url, tries){
+    tries = tries || 3;
+    let last;
+    for (let i = 0; i < tries; i++){
+      if (cancel) throw new Error("cancelled");
+      try {
+        const r = await fetch(viaProxy(url), {cache:"no-store"});
+        if (r.status === 404){ const e = new Error("not found"); e.notFound = true; throw e; }
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r;
+      } catch(e){
+        last = e;
+        if (e.notFound || e.message === "cancelled") throw e;
+        await sleep(500 * (i + 1));
+      }
+    }
+    throw last;
+  }
+  async function pool(items, size, fn){
+    let idx = 0;
+    const workers = Array.from({length: Math.min(size, items.length || 1)}, async () => {
+      while (idx < items.length){
+        const i = idx++;
+        await fn(items[i], i);
+      }
+    });
+    await Promise.all(workers);
+  }
+
+  /* ---------- scratch ---------- */
+  async function listProjects(username){
+    const out = [];
+    for (let offset = 0; offset < 10000; offset += 40){
+      const r = await req("https://api.scratch.mit.edu/users/" + encodeURIComponent(username) + "/projects?limit=40&offset=" + offset);
+      const batch = await r.json();
+      if (!Array.isArray(batch) || batch.length === 0) break;
+      out.push(...batch);
+      say("Found " + out.length + " project" + (out.length === 1 ? "" : "s") + "…");
+      if (batch.length < 40) break;
+      await sleep(120);
+    }
+    return out;
+  }
+
+  async function getProjectJson(id){
+    let token = "";
+    try {
+      const meta = await req("https://api.scratch.mit.edu/projects/" + id);
+      token = (await meta.json()).project_token || "";
+    } catch(e){ /* token is optional for most shared projects */ }
+    const url = "https://projects.scratch.mit.edu/" + id + (token ? "?token=" + token : "");
+    const r = await req(url);
+    return r.json();
+  }
+
+  // sb3: costumes/sounds carry md5ext directly
+  function assetsSb3(json){
+    const seen = new Map();
+    (json.targets || []).forEach(t => {
+      [].concat(t.costumes || [], t.sounds || []).forEach(a => {
+        const md5 = a.md5ext || (a.assetId && a.dataFormat ? a.assetId + "." + a.dataFormat : null);
+        if (md5) seen.set(md5, md5);
+      });
+    });
+    return [...seen.keys()].map(md5 => ({md5, name: md5}));
+  }
+
+  // sb2: files inside the zip are named by their numeric ID
+  function assetsSb2(json){
+    const out = new Map();
+    const add = (md5, id) => {
+      if (!md5 || id === undefined || id === null) return;
+      const ext = String(md5).split(".").pop();
+      out.set(id + "." + ext, {md5: String(md5), name: id + "." + ext});
+    };
+    const walk = o => {
+      (o.costumes || []).forEach(c => { add(c.baseLayerMD5, c.baseLayerID); add(c.textLayerMD5, c.textLayerID); });
+      (o.sounds || []).forEach(s => add(s.md5, s.soundID));
+    };
+    walk(json);
+    (json.children || []).forEach(c => { if (c.objName !== undefined) walk(c); });
+    add(json.penLayerMD5, json.penLayerID);
+    return [...out.values()];
+  }
+
+  async function buildFile(json, onAsset){
+    const isSb2 = !Array.isArray(json.targets);
+    const list = isSb2 ? assetsSb2(json) : assetsSb3(json);
+    const zip = new JSZip();
+    zip.file("project.json", JSON.stringify(json), {compression:"DEFLATE"});
+
+    let got = 0;
+    await pool(list, 8, async a => {
+      const r = await req("https://assets.scratch.mit.edu/internalapi/asset/" + a.md5 + "/get/");
+      zip.file(a.name, await r.arrayBuffer(), {compression:"STORE"});
+      got++;
+      if (onAsset) onAsset(got, list.length);
+    });
+
+    const blob = await zip.generateAsync({type:"blob", mimeType:"application/octet-stream"});
+    return {blob, ext: isSb2 ? "sb2" : "sb3", assets: list.length};
+  }
+
+  /* ---------- writing ---------- */
+  async function existsInFolder(name){
+    try { await dirHandle.getFileHandle(name); return true; }
+    catch(e){ return false; }
+  }
+  async function writeToFolder(name, blob){
+    const fh = await dirHandle.getFileHandle(name, {create:true});
+    const w = await fh.createWritable();
+    await w.write(blob);
+    await w.close();
+  }
+  function download(name, blob){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 20000);
+  }
+
+  /* ---------- stack UI ---------- */
+  function addBlock(p){
+    const el = document.createElement("div");
+    el.className = "blk queued";
+    el.innerHTML = '<i class="fill"></i>' +
+      '<span class="id">' + p.id + '</span>' +
+      '<span class="name"></span>' +
+      '<span class="state">queued</span>';
+    el.querySelector(".name").textContent = p.title || "Untitled";
+    stackEl.appendChild(el);
+    return {
+      el,
+      set(cls, text, pct){
+        el.className = "blk " + cls;
+        el.querySelector(".state").textContent = text;
+        el.querySelector(".fill").style.width = (pct == null ? (cls === "queued" ? 0 : 100) : pct) + "%";
+      }
+    };
+  }
+
+  /* ---------- controls ---------- */
+  function syncMode(){
+    const m = modeEl.value;
+    pickEl.style.display = m === "fs" ? "" : "none";
+    if (m === "fs"){
+      modeHint.textContent = FS_OK
+        ? "Files land in your folder as they finish. Nothing is kept in memory."
+        : "This browser can't write to a folder. Pick one of the other two options.";
+    } else if (m === "zip"){
+      modeHint.textContent = "Everything is held in memory until the end, then saved as one .zip. Rough on very large accounts.";
+    } else {
+      modeHint.textContent = "Each project downloads on its own. Your browser may ask permission for multiple files.";
+    }
+  }
+  modeEl.addEventListener("change", syncMode);
+  if (!FS_OK){ modeEl.value = "zip"; }
+  syncMode();
+
+  pickEl.addEventListener("click", async () => {
+    if (!FS_OK){ say("This browser has no folder access. Switch to a combined .zip in Settings.", "bad"); return; }
+    try {
+      dirHandle = await window.showDirectoryPicker({mode:"readwrite", id:"scratch-backup"});
+      if (dirHandle.requestPermission){
+        const perm = await dirHandle.requestPermission({mode:"readwrite"});
+        if (perm !== "granted"){ dirHandle = null; say("Folder access was declined.", "bad"); return; }
+      }
+      pickLabel.textContent = dirHandle.name;
+      say("Saving into “" + dirHandle.name + "”.");
+    } catch(e){ /* user closed the picker */ }
+  });
+
+  userEl.addEventListener("keydown", e => { if (e.key === "Enter") runEl.click(); });
+
+  runEl.addEventListener("click", () => {
+    if (running){ cancel = true; say("Stopping after the current project…"); return; }
+    start();
+  });
+
+  function setRunning(on){
+    running = on;
+    runEl.classList.toggle("stop", on);
+    runEl.lastChild.textContent = on ? " Stop" : " Start backup";
+    userEl.disabled = on;
+  }
+
+  /* ---------- main ---------- */
+  async function start(){
+    const username = parseUser(userEl.value);
+    if (!username){ say("Enter a Scratch username first.", "bad"); userEl.focus(); return; }
+
+    const mode = modeEl.value;
+    if (mode === "fs" && !dirHandle){ say("Choose a folder to save into.", "bad"); pickEl.focus(); return; }
+
+    cancel = false;
+    setRunning(true);
+    stackEl.innerHTML = "";
+    lines.length = 0; logEl.textContent = "—";
+    progress(0, 0);
+    say("Looking up @" + username + "…");
+    log("Backup started for @" + username);
+
+    const bundle = mode === "zip" ? new JSZip() : null;
+    let done = 0, ok = 0, skipped = 0, failed = 0;
+
+    try {
+      // confirm the account exists so a typo doesn't look like an empty account
+      try { await req("https://api.scratch.mit.edu/users/" + encodeURIComponent(username)); }
+      catch(e){
+        if (e.notFound) throw new Error("No Scratch user named “" + username + "”.");
+        throw e;
+      }
+
+      let projects = await listProjects(username);
+      const cap = parseInt(limitEl.value, 10) || 0;
+      if (cap > 0) projects = projects.slice(0, cap);
+
+      if (!projects.length){
+        say("@" + username + " has no shared projects. Unshared projects aren't available through the public API.", "bad");
+        setRunning(false);
+        return;
+      }
+
+      progress(0, projects.length);
+      const rows = projects.map(addBlock);
+      say("Downloading " + projects.length + " project" + (projects.length === 1 ? "" : "s") + "…");
+
+      for (let i = 0; i < projects.length; i++){
+        if (cancel) break;
+        const p = projects[i], row = rows[i];
+        const base = prettyEl.checked ? safeName(p.title) + " (" + p.id + ")" : String(p.id);
+
+        try {
+          if (mode === "fs" && skipEl.checked && await existsInFolder(base + ".sb3")){
+            row.set("skipped", "already saved");
+            skipped++; done++; progress(done, projects.length);
+            log("skip  " + p.id + "  " + p.title);
+            continue;
+          }
+
+          row.set("working", "fetching…", 4);
+          const json = await getProjectJson(p.id);
+
+          row.set("working", "assets…", 10);
+          const built = await buildFile(json, (got, total) => {
+            row.set("working", got + "/" + total + " assets", 10 + Math.round(got / Math.max(total, 1) * 85));
+          });
+
+          const filename = base + "." + built.ext;
+          if (mode === "fs") await writeToFolder(filename, built.blob);
+          else if (mode === "zip") bundle.file(filename, built.blob);
+          else { download(filename, built.blob); await sleep(500); }
+
+          row.set("done", built.ext + " · " + built.assets + " assets");
+          ok++;
+          log("saved " + p.id + "  " + filename);
+        } catch(e){
+          if (e.message === "cancelled") break;
+          row.set("failed", "failed");
+          failed++;
+          log("FAIL  " + p.id + "  " + (e && e.message ? e.message : e));
+        }
+        done++;
+        progress(done, projects.length);
+        await sleep(150);
+      }
+
+      if (mode === "zip" && ok > 0){
+        say("Zipping " + ok + " project" + (ok === 1 ? "" : "s") + "…");
+        const blob = await bundle.generateAsync({type:"blob", compression:"STORE"});
+        download(safeName(username) + " — scratch backup.zip", blob);
+      }
+
+      const parts = [ok + " saved"];
+      if (skipped) parts.push(skipped + " skipped");
+      if (failed) parts.push(failed + " failed");
+      const summary = (cancel ? "Stopped. " : "Done. ") + parts.join(", ") + ".";
+      say(summary, failed ? "bad" : "good");
+      log(summary);
+
+    } catch(e){
+      say(e && e.message ? e.message : "Something went wrong.", "bad");
+      log("ERROR " + (e && e.message ? e.message : e));
+    } finally {
+      setRunning(false);
+    }
+  }
+})();
+</script>
+</body>
+</html>
