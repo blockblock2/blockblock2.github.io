@@ -3,252 +3,518 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Websites</title>
-<meta name="description" content="A hub of my websites — pick a folder to open one.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='3' y='3' width='94' height='94' rx='20' fill='%234C97FF' stroke='%231C2540' stroke-width='5'/><clipPath id='c'><rect x='3' y='3' width='94' height='94' rx='20'/></clipPath><g clip-path='url(%23c)'><g transform='translate(8,8)'><path d='M2 6 h12 l4 4 h17 a3 3 0 0 1 3 3 v13 a3 3 0 0 1 -3 3 h-32 a3 3 0 0 1 -3 -3 v-17 a3 3 0 0 1 3 -3 z' fill='%23855CD6' stroke='%231C2540' stroke-width='2.6' stroke-linejoin='round'/></g><g transform='translate(52,8)'><path d='M2 6 h12 l4 4 h17 a3 3 0 0 1 3 3 v13 a3 3 0 0 1 -3 3 h-32 a3 3 0 0 1 -3 -3 v-17 a3 3 0 0 1 3 -3 z' fill='%23FF8C1A' stroke='%231C2540' stroke-width='2.6' stroke-linejoin='round'/></g><g transform='translate(30,38)'><path d='M2 6 h12 l4 4 h17 a3 3 0 0 1 3 3 v13 a3 3 0 0 1 -3 3 h-32 a3 3 0 0 1 -3 -3 v-17 a3 3 0 0 1 3 -3 z' fill='%23FFD23F' stroke='%231C2540' stroke-width='2.6' stroke-linejoin='round'/></g><g transform='translate(8,68)'><path d='M2 6 h12 l4 4 h17 a3 3 0 0 1 3 3 v13 a3 3 0 0 1 -3 3 h-32 a3 3 0 0 1 -3 -3 v-17 a3 3 0 0 1 3 -3 z' fill='%238FC0FF' stroke='%231C2540' stroke-width='2.6' stroke-linejoin='round'/></g><g transform='translate(52,68)'><path d='M2 6 h12 l4 4 h17 a3 3 0 0 1 3 3 v13 a3 3 0 0 1 -3 3 h-32 a3 3 0 0 1 -3 -3 v-17 a3 3 0 0 1 3 -3 z' fill='%232FB36B' stroke='%231C2540' stroke-width='2.6' stroke-linejoin='round'/></g></g></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Scratch Thumbnail Maker</title>
 <style>
-  :root {
-    --orange: #FF8C1A;
-    --purple: #855CD6;
-    --blue: #4C97FF;
-    --yellow: #FFD23F;
-    --ink: #1C2540;
-    --paper: #FDF8F1;
-    --card: #FFFFFF;
-    --muted: rgba(28, 37, 64, 0.6);
-    --shadow: 0 6px 0 rgba(28, 37, 64, 0.12);
+  :root{
+    --orange:#FFAB19;
+    --orange-dark:#e6960f;
+    --blue:#4C97FF;
+    --blue-dark:#3373CC;
+    --purple:#9966FF;
+    --bg:#f7f4ff;
+    --panel:#ffffff;
+    --text:#26233a;
+    --muted:#6b6790;
+    --border:#e3ddfa;
+    --radius:14px;
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: var(--paper);
-    color: var(--ink);
-    font-family: 'Nunito', sans-serif;
-    min-height: 100vh;
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    background:linear-gradient(160deg,#f7f4ff 0%,#eef2ff 100%);
+    color:var(--text);
+    min-height:100vh;
   }
-
-  header { text-align: center; padding: 60px 20px 12px; }
-  header h1 {
-    font-family: 'Fredoka', sans-serif;
-    font-weight: 700;
-    font-size: clamp(2.2rem, 5vw, 3.4rem);
+  header{
+    padding:28px 20px 10px;
+    text-align:center;
   }
-  header h1 .spark { color: var(--orange); }
-  header p {
-    margin-top: 10px;
-    font-size: 1.05rem;
-    color: var(--muted);
+  header h1{
+    margin:0;
+    font-size:2rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
   }
-
-  .folders {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-    gap: 40px 32px;
-    max-width: 860px;
-    margin: 40px auto 0;
-    padding: 12px 24px 80px;
-    justify-items: center;
+  header h1 .cat{font-size:2rem;}
+  header p{
+    color:var(--muted);
+    margin:8px 0 0;
+    font-size:0.95rem;
   }
-
-  /* ---- Folder tile ---- */
-  .folder {
-    position: relative;
-    width: 100%;
-    max-width: 360px;
-    background: var(--tab, var(--orange));
-    border: 3px solid var(--ink);
-    border-radius: 6px 16px 16px 16px;
-    box-shadow: var(--shadow);
-    text-decoration: none;
-    color: var(--ink);
-    padding: 14px;
-    display: block;
-    transition: transform 0.15s ease;
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:20px 20px 60px;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:22px;
   }
-  .folder:hover { transform: translateY(-5px); }
-
-  /* the little folder tab on top */
-  .folder::before {
-    content: "";
-    position: absolute;
-    top: -16px;
-    left: 18px;
-    width: 90px;
-    height: 18px;
-    background: var(--tab, var(--orange));
-    border: 3px solid var(--ink);
-    border-bottom: none;
-    border-radius: 8px 8px 0 0;
+  @media(min-width:880px){
+    main{grid-template-columns:420px 1fr;align-items:start;}
   }
-
-  .folder:nth-child(1) { --tab: var(--orange); }
-  .folder:nth-child(2) { --tab: var(--purple); }
-  .folder:nth-child(3) { --tab: var(--blue); }
-  .folder:nth-child(4) { --tab: var(--yellow); }
-
-  .folder-body {
-    background: var(--card);
-    border: 3px solid var(--ink);
-    border-radius: 10px;
-    padding: 22px 18px;
-    text-align: center;
-    min-height: 230px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow:0 2px 10px rgba(76,60,150,0.05);
   }
-
-  .folder-icon { width: 92px; height: 92px; }
-  .folder-icon svg { width: 100%; height: 100%; display: block; }
-  .folder-emoji { font-size: 62px; line-height: 1; }
-
-  .folder-body h2 {
-    font-family: 'Fredoka', sans-serif;
-    font-weight: 600;
-    font-size: 1.4rem;
-    margin-top: 6px;
+  label{
+    display:block;
+    font-weight:600;
+    font-size:0.85rem;
+    margin:16px 0 6px;
+    color:var(--text);
   }
-  .folder-body p {
-    font-size: 0.92rem;
-    color: var(--muted);
-    line-height: 1.35;
+  label:first-of-type{margin-top:0;}
+  textarea, input[type=text], select{
+    width:100%;
+    padding:10px 12px;
+    border-radius:10px;
+    border:1.5px solid var(--border);
+    font-family:inherit;
+    font-size:0.92rem;
+    resize:vertical;
+    background:#fbfaff;
+    color:var(--text);
   }
-  .go {
-    margin-top: 10px;
-    font-family: 'Fredoka', sans-serif;
-    font-weight: 600;
-    font-size: 0.95rem;
-    color: #fff;
-    background: var(--tab, var(--orange));
-    border: 3px solid var(--ink);
-    border-radius: 10px;
-    padding: 7px 18px;
-    text-shadow: 0 1px 0 rgba(0,0,0,0.15);
+  textarea:focus, input[type=text]:focus, select:focus{
+    outline:none;
+    border-color:var(--blue);
   }
-
-  /* Coming-soon folder is calmer and not clickable */
-  .folder.soon { cursor: default; opacity: 0.92; }
-  .folder.soon:hover { transform: none; }
-  .folder.soon .go { background: var(--muted); }
-
-  footer {
-    text-align: center;
-    padding: 0 20px 48px;
-    font-size: 0.9rem;
-    color: var(--muted);
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:6px;
   }
+  .chip{
+    border:1.5px solid var(--border);
+    background:#fbfaff;
+    padding:5px 11px;
+    border-radius:999px;
+    font-size:0.78rem;
+    cursor:pointer;
+    color:var(--muted);
+    transition:all .12s ease;
+  }
+  .chip:hover{border-color:var(--blue);color:var(--blue-dark);}
+  .chip.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .row{display:flex;gap:10px;}
+  .row > *{flex:1;}
+  .inline-check{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:16px;
+    font-size:0.85rem;
+    font-weight:600;
+  }
+  .inline-check input{width:16px;height:16px;}
+  .overlay-controls{
+    display:none;
+    padding:12px;
+    margin-top:8px;
+    background:#f7f4ff;
+    border-radius:10px;
+    border:1px solid var(--border);
+  }
+  .overlay-controls.show{display:block;}
+  .color-size-row{display:flex;gap:10px;align-items:center;}
+  input[type=color]{
+    width:44px;height:38px;border:1.5px solid var(--border);border-radius:8px;padding:2px;background:#fff;
+  }
+  input[type=range]{width:100%;}
+  button.primary{
+    width:100%;
+    margin-top:20px;
+    padding:13px;
+    border:none;
+    border-radius:12px;
+    background:var(--orange);
+    color:#fff;
+    font-weight:700;
+    font-size:1rem;
+    cursor:pointer;
+    box-shadow:0 3px 0 var(--orange-dark);
+    transition:transform .08s ease;
+  }
+  button.primary:active{transform:translateY(2px);box-shadow:0 1px 0 var(--orange-dark);}
+  button.primary:disabled{background:#d8d3ec;box-shadow:none;cursor:not-allowed;}
+  .btn-row{display:flex;gap:10px;margin-top:12px;}
+  button.secondary{
+    flex:1;
+    padding:10px;
+    border-radius:10px;
+    border:1.5px solid var(--border);
+    background:#fff;
+    color:var(--text);
+    font-weight:600;
+    font-size:0.88rem;
+    cursor:pointer;
+  }
+  button.secondary:hover{border-color:var(--blue);}
+  button.secondary:disabled{opacity:.5;cursor:not-allowed;}
+  .preview-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+  }
+  .canvas-frame{
+    width:100%;
+    max-width:480px;
+    aspect-ratio:4/3;
+    border-radius:var(--radius);
+    background:repeating-conic-gradient(#e9e4fb 0% 25%, #f7f4ff 0% 50%) 50%/20px 20px;
+    border:3px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    position:relative;
+  }
+  canvas{
+    width:100%;
+    height:100%;
+    display:block;
+  }
+  .empty-state{
+    color:var(--muted);
+    font-size:0.9rem;
+    text-align:center;
+    padding:20px;
+  }
+  .spinner{
+    width:38px;height:38px;
+    border:4px solid var(--border);
+    border-top-color:var(--blue);
+    border-radius:50%;
+    animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .status{
+    font-size:0.82rem;
+    color:var(--muted);
+    text-align:center;
+    min-height:18px;
+  }
+  .status.error{color:#d1435b;}
+  .history{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .history img{
+    width:74px;height:56px;
+    object-fit:cover;
+    border-radius:8px;
+    border:2px solid var(--border);
+    cursor:pointer;
+  }
+  .history img:hover{border-color:var(--blue);}
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:0.78rem;
+    padding-bottom:30px;
+  }
+  footer a{color:var(--blue-dark);}
 </style>
 </head>
 <body>
 
 <header>
-  <!-- Change this title to whatever you want your hub to be called -->
-  <h1>My <span class="spark">Websites</span></h1>
-  <p>Pick a folder to open one!</p>
+  <h1><span class="cat">🐱</span> Scratch Thumbnail Maker</h1>
+  <p>Describe your Scratch project, pick a style, and generate a 480×360 project thumbnail — free, no sign-up, powered by <a href="https://pollinations.ai" target="_blank" rel="noopener">Pollinations AI</a>.</p>
 </header>
 
-<main class="folders">
+<main>
+  <section class="panel">
+    <label for="prompt">Describe your project</label>
+    <textarea id="prompt" rows="3" placeholder="e.g. a cartoon spaceship dodging asteroids in outer space"></textarea>
 
-  <!-- FOLDER 1: the arcade (live) -->
-  <a class="folder" href="jumping/" target="_blank" rel="noopener">
-    <div class="folder-body">
-      <div class="folder-icon">
-        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-          <rect x="10" y="10" width="180" height="180" rx="36" fill="#FF8C1A" stroke="#1C2540" stroke-width="7"/>
-          <rect x="32" y="148" width="136" height="9" rx="4.5" fill="#1C2540"/>
-          <ellipse cx="72" cy="130" rx="22" ry="15" fill="#FFD23F" stroke="#1C2540" stroke-width="5"/>
-          <circle cx="65" cy="127" r="2.6" fill="#1C2540"/>
-          <circle cx="79" cy="127" r="2.6" fill="#1C2540"/>
-          <path d="M65 135 Q72 139 79 135" fill="none" stroke="#1C2540" stroke-width="3" stroke-linecap="round"/>
-          <path d="M63 142 L60 148" stroke="#1C2540" stroke-width="6" stroke-linecap="round"/>
-          <path d="M81 142 L84 148" stroke="#1C2540" stroke-width="6" stroke-linecap="round"/>
-          <rect x="90" y="62" width="20" height="30" rx="9" fill="#4C97FF" stroke="#1C2540" stroke-width="5"/>
-          <circle cx="100" cy="48" r="19" fill="#4C97FF" stroke="#1C2540" stroke-width="5"/>
-          <circle cx="93" cy="45" r="3" fill="#1C2540"/>
-          <circle cx="107" cy="45" r="3" fill="#1C2540"/>
-          <path d="M92 54 Q100 61 108 54" fill="none" stroke="#1C2540" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M90 70 L76 55" stroke="#1C2540" stroke-width="6.5" stroke-linecap="round"/>
-          <path d="M110 70 L124 55" stroke="#1C2540" stroke-width="6.5" stroke-linecap="round"/>
-          <path d="M95 92 L87 106" stroke="#1C2540" stroke-width="6.5" stroke-linecap="round"/>
-          <path d="M105 92 L116 104" stroke="#1C2540" stroke-width="6.5" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <h2>Jumping Over Stuff</h2>
-      <p>My arcade of Scratch jumping games</p>
-      <span class="go">Open →</span>
+    <label>Quick ideas</label>
+    <div class="chips" id="ideaChips">
+      <span class="chip" data-fill="a cute cat platformer game jumping over obstacles">Platformer</span>
+      <span class="chip" data-fill="a colorful trivia quiz game with a glowing question mark">Quiz Game</span>
+      <span class="chip" data-fill="a maze game with a robot navigating a glowing labyrinth">Maze Game</span>
+      <span class="chip" data-fill="a rhythm music game with dancing characters and musical notes">Music Game</span>
+      <span class="chip" data-fill="a clicker game with a giant coin and sparkling stars">Clicker Game</span>
+      <span class="chip" data-fill="a friendly cartoon chatbot robot waving hello">Chatbot</span>
+      <span class="chip" data-fill="a racing game with cars speeding around a colorful track">Racing Game</span>
+      <span class="chip" data-fill="an underwater simulation with fish and coral reefs">Simulation</span>
     </div>
-  </a>
 
-  <!-- FOLDER 2: darkapple4's site -->
-  <a class="folder" href="darkapple4/" target="_blank" rel="noopener">
-    <div class="folder-body">
-      <div class="folder-icon">
-        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-          <rect x="10" y="10" width="180" height="180" rx="36" fill="#6A4BB3" stroke="#1C2540" stroke-width="7"/>
-          <path d="M103 72 C 114 58 132 58 138 68 C 128 82 110 82 103 72 Z" fill="#2FB36B" stroke="#1C2540" stroke-width="5" stroke-linejoin="round"/>
-          <path d="M100 78 L100 60" stroke="#5A3A2A" stroke-width="7" stroke-linecap="round"/>
-          <path d="M100 82 C 84 66 56 70 52 98 C 48 128 70 158 100 158 C 130 158 152 128 148 98 C 144 70 116 66 100 82 Z" fill="#B3274D" stroke="#1C2540" stroke-width="7" stroke-linejoin="round"/>
-          <ellipse cx="76" cy="104" rx="9" ry="13" fill="#ffffff" opacity="0.45"/>
-          <circle cx="86" cy="116" r="6" fill="#1C2540"/>
-          <circle cx="114" cy="116" r="6" fill="#1C2540"/>
-          <path d="M84 130 Q100 144 116 130" fill="none" stroke="#1C2540" stroke-width="5" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <h2>darkapple4</h2>
-      <p>Games from darkapple4's studio</p>
-      <span class="go">Open →</span>
+    <label>Art style</label>
+    <div class="chips" id="styleChips">
+      <span class="chip" data-style="scratch cat cartoon style, flat colors, simple shapes">Scratch Cartoon</span>
+      <span class="chip" data-style="pixel art, 16-bit retro game style">Pixel Art</span>
+      <span class="chip" data-style="flat vector illustration, bold outlines">Flat Vector</span>
+      <span class="chip" data-style="3D render, cute claymation style">3D Claymation</span>
+      <span class="chip" data-style="cyberpunk neon style, glowing lights">Cyberpunk</span>
+      <span class="chip" data-style="watercolor painting style, soft colors">Watercolor</span>
+      <span class="chip" data-style="crayon child drawing style, playful">Crayon Doodle</span>
     </div>
-  </a>
 
-    <a class="folder" href="BlockOS/" target="_blank" rel="noopener">
-      <div class="folder-body">
-        <div class="folder-emoji">🖥️</div>
-        <h2>BlockOS</h2>
-        <p>A OS</p>
-        <span class="go">Open →</span>
+    <label class="inline-check" style="margin-top:20px;">
+      <input type="checkbox" id="overlayToggle">
+      Add title text on the thumbnail
+    </label>
+    <div class="overlay-controls" id="overlayControls">
+      <label style="margin-top:0;">Title text</label>
+      <input type="text" id="overlayText" maxlength="40" placeholder="MY AWESOME GAME">
+      <label>Position</label>
+      <select id="overlayPos">
+        <option value="bottom">Bottom</option>
+        <option value="top">Top</option>
+        <option value="center">Center</option>
+      </select>
+      <label>Text color &amp; size</label>
+      <div class="color-size-row">
+        <input type="color" id="overlayColor" value="#ffffff">
+        <input type="range" id="overlaySize" min="20" max="70" value="42">
       </div>
-    </a>
-  
-   <a class="folder" href="Top game" target="_blank" rel="noopener">
-      <div class="folder-body">
-        <div class="folder-emoji">🌴</div>
-        <h2>stemtree's top games</h2>
-        <p>stemtree's top games</p>
-        <span class="go">Open →</span>
-      </div>
-    </a>
-  
-  <!-- FOLDER 3: future website (placeholder) -->
-  <div class="folder soon">
-    <div class="folder-body">
-      <div class="folder-emoji">🔒</div>
-      <h2>Coming Soon</h2>
-      <p>A brand-new website is on the way!</p>
-      <span class="go">Stay tuned</span>
     </div>
-  </div>
 
-  <!--
-    TO ADD YOUR FUTURE WEBSITE LATER:
-    Replace the "Coming Soon" block above with a folder like Folder 1:
+    <button class="primary" id="generateBtn">✨ Generate Thumbnail</button>
+    <div class="btn-row">
+      <button class="secondary" id="regenBtn" disabled>🔄 New Variation</button>
+      <button class="secondary" id="downloadBtn" disabled>⬇️ Download PNG</button>
+    </div>
+  </section>
 
-    <a class="folder" href="https://your-new-site-link-here" target="_blank" rel="noopener">
-      <div class="folder-body">
-        <div class="folder-emoji">🎨</div>
-        <h2>My New Website</h2>
-        <p>What it's about</p>
-        <span class="go">Open →</span>
-      </div>
-    </a>
-  -->
-
+  <section class="panel preview-wrap">
+    <div class="canvas-frame" id="frame">
+      <div class="empty-state" id="emptyState">Your thumbnail preview will appear here<br>(480×360)</div>
+      <canvas id="canvas" width="480" height="360" style="display:none;"></canvas>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="history" id="history"></div>
+  </section>
 </main>
 
-<footer>Made by blockblock2 💛</footer>
+<footer>
+  Images generated by the free <a href="https://github.com/pollinations/pollinations" target="_blank" rel="noopener">Pollinations.AI</a> API. Nothing you type is stored anywhere except your own browser.
+</footer>
 
+<script>
+const W = 480, H = 360;
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const frame = document.getElementById('frame');
+const emptyState = document.getElementById('emptyState');
+const statusEl = document.getElementById('status');
+const promptEl = document.getElementById('prompt');
+const generateBtn = document.getElementById('generateBtn');
+const regenBtn = document.getElementById('regenBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const overlayToggle = document.getElementById('overlayToggle');
+const overlayControls = document.getElementById('overlayControls');
+const overlayText = document.getElementById('overlayText');
+const overlayPos = document.getElementById('overlayPos');
+const overlayColor = document.getElementById('overlayColor');
+const overlaySize = document.getElementById('overlaySize');
+const historyEl = document.getElementById('history');
+
+let activeStyle = '';
+let lastImage = null;    // loaded HTMLImageElement, drawable to canvas
+let lastPrompt = '';
+let history = [];        // {dataUrl, prompt}
+
+document.getElementById('ideaChips').addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  promptEl.value = chip.dataset.fill;
+  promptEl.focus();
+});
+
+document.getElementById('styleChips').addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  const wasActive = chip.classList.contains('active');
+  [...document.querySelectorAll('#styleChips .chip')].forEach(c => c.classList.remove('active'));
+  if (wasActive) {
+    activeStyle = '';
+  } else {
+    chip.classList.add('active');
+    activeStyle = chip.dataset.style;
+  }
+});
+
+overlayToggle.addEventListener('change', () => {
+  overlayControls.classList.toggle('show', overlayToggle.checked);
+  redraw();
+});
+[overlayText, overlayPos, overlayColor, overlaySize].forEach(el => {
+  el.addEventListener('input', redraw);
+});
+
+function setStatus(msg, isError) {
+  statusEl.textContent = msg || '';
+  statusEl.classList.toggle('error', !!isError);
+}
+
+function buildPromptText() {
+  const base = promptEl.value.trim();
+  if (!base) return '';
+  return activeStyle ? `${base}, ${activeStyle}` : base;
+}
+
+function buildImageUrl(promptText, seed) {
+  const encoded = encodeURIComponent(promptText);
+  return `https://image.pollinations.ai/prompt/${encoded}?width=${W}&height=${H}&seed=${seed}&nologo=true&model=flux`;
+}
+
+function wrapText(text, maxWidth) {
+  const words = text.split(/\s+/);
+  const lines = [];
+  let line = '';
+  for (const word of words) {
+    const test = line ? line + ' ' + word : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawOverlay() {
+  if (!overlayToggle.checked) return;
+  const text = overlayText.value.trim();
+  if (!text) return;
+  const size = parseInt(overlaySize.value, 10);
+  const color = overlayColor.value;
+  ctx.font = `900 ${size}px -apple-system, "Helvetica Neue", Arial, sans-serif`;
+  ctx.textAlign = 'center';
+  const lines = wrapText(text.toUpperCase(), W - 40);
+  const lineHeight = size * 1.15;
+  const blockHeight = lines.length * lineHeight;
+
+  let startY;
+  const pos = overlayPos.value;
+  if (pos === 'top') startY = 20 + size;
+  else if (pos === 'center') startY = (H - blockHeight) / 2 + size;
+  else startY = H - blockHeight - 18 + size;
+
+  lines.forEach((line, i) => {
+    const y = startY + i * lineHeight;
+    ctx.lineWidth = size / 8;
+    ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+    ctx.strokeText(line, W / 2, y);
+    ctx.fillStyle = color;
+    ctx.fillText(line, W / 2, y);
+  });
+}
+
+function redraw() {
+  if (!lastImage) return;
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(lastImage, 0, 0, W, H);
+  drawOverlay();
+}
+
+async function generate(isVariation) {
+  const promptText = buildPromptText();
+  if (!promptText) {
+    setStatus('Type a description first.', true);
+    promptEl.focus();
+    return;
+  }
+  lastPrompt = promptText;
+  generateBtn.disabled = true;
+  regenBtn.disabled = true;
+  downloadBtn.disabled = true;
+  emptyState.style.display = 'flex';
+  emptyState.innerHTML = '<div class="spinner"></div>';
+  canvas.style.display = 'none';
+  setStatus('Generating your thumbnail…');
+
+  const seed = Math.floor(Math.random() * 1000000);
+  const url = buildImageUrl(promptText, seed);
+
+  try {
+    const resp = await fetch(url, { mode: 'cors' });
+    if (!resp.ok) throw new Error('bad response');
+    const blob = await resp.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = objectUrl;
+    });
+    lastImage = img;
+    canvas.style.display = 'block';
+    emptyState.style.display = 'none';
+    redraw();
+    URL.revokeObjectURL(objectUrl);
+    setStatus('Done! Adjust the title or generate another variation.');
+    downloadBtn.disabled = false;
+    addToHistory(canvas.toDataURL('image/png'));
+  } catch (err) {
+    emptyState.style.display = 'flex';
+    emptyState.textContent = 'Could not load the image directly.';
+    canvas.style.display = 'none';
+    setStatus('Generation succeeded on the server but your browser blocked reading it back (CORS). Opening it in a new tab instead — right-click it and choose "Save Image As".', true);
+    window.open(url, '_blank');
+  } finally {
+    generateBtn.disabled = false;
+    regenBtn.disabled = false;
+  }
+}
+
+function addToHistory(dataUrl) {
+  history.unshift({ dataUrl, prompt: lastPrompt });
+  history = history.slice(0, 6);
+  renderHistory();
+}
+
+function renderHistory() {
+  historyEl.innerHTML = '';
+  history.forEach(item => {
+    const img = document.createElement('img');
+    img.src = item.dataUrl;
+    img.title = item.prompt;
+    img.addEventListener('click', () => {
+      const restored = new Image();
+      restored.onload = () => {
+        lastImage = restored;
+        canvas.style.display = 'block';
+        emptyState.style.display = 'none';
+        redraw();
+        downloadBtn.disabled = false;
+        setStatus('Restored from history.');
+      };
+      restored.src = item.dataUrl;
+    });
+    historyEl.appendChild(img);
+  });
+}
+
+generateBtn.addEventListener('click', () => generate(false));
+regenBtn.addEventListener('click', () => generate(true));
+
+downloadBtn.addEventListener('click', () => {
+  if (!lastImage) return;
+  const link = document.createElement('a');
+  const safeName = (lastPrompt || 'scratch-thumbnail').slice(0, 40).replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+  link.download = `${safeName || 'scratch-thumbnail'}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+});
+
+promptEl.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') generate(false);
+});
+</script>
 </body>
 </html>
